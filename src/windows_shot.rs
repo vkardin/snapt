@@ -100,6 +100,12 @@ pub fn in_place() -> bool {
         && links_are_snapt()
 }
 
+/// Whether PrtSc is taken from the Snipping Tool and Snapt's link handler is registered.
+pub fn prtsc_is_snapt() -> bool {
+    read_dword(HKEY_CURRENT_USER, KEYBOARD_KEY, PRTSC_VALUE) == Some(0)
+        && read_string(HKEY_CURRENT_USER, CLASSES_KEY, "").is_some()
+}
+
 /// Whether the user made Snapt the default for both screenshot links.
 pub fn links_are_snapt() -> bool {
     LINKS.iter().all(|link| {

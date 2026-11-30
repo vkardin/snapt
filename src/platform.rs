@@ -48,6 +48,16 @@ pub fn system_tool_active() -> bool {
     false
 }
 
+/// Whether the user has already said yes once: PrtSc goes to Snapt. The
+/// links may still point elsewhere, as Windows resets their default now and
+/// then; Snapt catches the keys itself while it runs, so that's no reason to ask.
+pub fn already_agreed() -> bool {
+    #[cfg(target_os = "windows")]
+    return crate::windows_shot::prtsc_is_snapt();
+    #[cfg(not(target_os = "windows"))]
+    false
+}
+
 /// Whether the system lets the user pick between asking and replacing by itself.
 pub const REPLACE_MODES: bool = cfg!(target_os = "windows");
 

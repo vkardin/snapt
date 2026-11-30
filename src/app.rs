@@ -150,6 +150,13 @@ impl App {
         }
         match self.settings.replace_system {
             ReplaceMode::Off => {}
+            // A yes given before (PrtSc already goes to Snapt) is not asked
+            // again just because Windows dropped the default for the links.
+            ReplaceMode::Ask if platform::already_agreed() => {
+                self.settings.replace_system = ReplaceMode::Auto;
+                self.save_settings();
+                self.take_over(false);
+            }
             ReplaceMode::Ask if platform::system_tool_active() => self.ask_to_replace(),
             ReplaceMode::Ask | ReplaceMode::Auto => {
                 self.take_over(false);
@@ -1144,7 +1151,11 @@ impl ApplicationHandler<UserEvent> for App {
             }
             UserEvent::ReplaceAnswer(yes) => {
                 if yes {
+                    // Yes is the answer for good: from now on Snapt takes over
+                    // by itself on every start and never asks again.
                     self.take_over(true);
+                    self.settings.replace_system = ReplaceMode::Auto;
+                    self.save_settings();
                 } else {
                     // No means the system tool keeps everything, and Snapt stops asking.
                     self.give_back();
